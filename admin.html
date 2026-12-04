@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e1d14">
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>جايلك | الإدارة</title>
+<style>
+body{margin:0;background:#faf4ea}
+#auth{position:fixed;inset:0;z-index:999;background:#2e1d14;display:flex;align-items:center;justify-content:center;color:#faf4ea;font:900 1.7rem Cairo,system-ui,sans-serif}
+.tag.call{background:#fde8d8;color:#8a3b12}.tag.prep{background:#fff4d6;color:#6b4e08}.tag.go{background:#dbe8fb;color:#1d4f91}
+.items{margin:6px 0;padding:8px 12px;background:var(--cream);border-radius:14px}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.85rem}
+.pr{font-weight:900;color:var(--caramel);font-size:1.05rem}
+.leaflet-container{font-family:Cairo,sans-serif}
+.store{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1.5px solid var(--ok);border-radius:24px;padding:14px 16px;margin-bottom:14px;box-shadow:0 10px 24px rgba(46,29,20,.14)}
+.store .st{display:flex;align-items:center;gap:10px;font-weight:900;line-height:1.35}
+.store .st i{width:14px;height:14px;border-radius:50%;background:var(--ok);flex-shrink:0;box-shadow:0 0 0 0 rgba(31,143,85,.6);animation:sp 2s infinite}
+@keyframes sp{70%{box-shadow:0 0 0 10px rgba(31,143,85,0)}100%{box-shadow:0 0 0 0 rgba(31,143,85,0)}}
+.store small{display:block;font-weight:600;color:var(--muted);font-size:.78rem}
+.store button{background:var(--danger);color:#fff;font-weight:900;border-radius:14px;padding:11px 16px;white-space:nowrap}
+.store.off{border-color:var(--danger);background:#fdf1ee}
+.store.off .st i{background:var(--danger);animation:none}
+.store.off button{background:var(--ok)}
+.store button:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<div id="auth">☕ جايلك</div>
+<script>
+(function(){var s=0;function f(m){if(s)return;var a=document.getElementById("auth");if(!a||a.querySelector("form"))return;s=1;a.innerHTML='<div style="text-align:center;padding:20px;max-width:340px;font:700 1rem Cairo,system-ui,sans-serif;line-height:1.8"><div style="font-size:2rem">☕ جايلك</div><p style="color:#e8d5bb;margin:10px 0">'+m+'</p><button onclick="location.reload()" style="background:#b8742f;color:#fff;border:0;border-radius:14px;padding:12px 24px;font:inherit">إعادة المحاولة</button></div>'}
+addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT"||/firebase|import|module/i.test(e.message||""))f("تعذّر تحميل اللوحة. اتأكد من النت وجرّب تاني.")},true);
+setTimeout(function(){f("التحميل أخد وقت أطول من المعتاد. اتأكد من النت وجرّب تاني.")},10000)})();
+</script>
+
+<div class="top"><h1>لوحة الإدارة<small>☕ جايلك | Gaylak</small></h1><button class="out" id="out">خروج</button></div>
+<div class="wrap">
+  <div class="store" id="store">
+    <div class="st"><i></i><div id="stTxt">مفتوح الآن لاستقبال الطلبات<small>العملاء بيقدروا يبعتوا أوردرات</small></div></div>
+    <button id="stBtn">⛔ قفل الاستقبال</button>
+  </div>
+  <div class="stats">
+    <div>أوردرات اليوم<b id="n">0</b></div>
+    <div>مبيعات اليوم<b id="sum">0</b></div>
+    <div>محتاج متابعة<b id="pend">0</b></div>
+  </div>
+  <div class="sec">🗺️ الدليفري على الخريطة</div>
+  <div id="map"></div>
+  <div class="sec">🧾 الأوردرات</div>
+  <div id="list"><div class="empty">جاري التحميل...</div></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import{db,F,authUI,enablePush,beep,push,esc,logout,CSS}from"./firebase-config.js";
+document.head.insertAdjacentHTML("beforeend",`<style>${CSS}</style>`);
+const $=id=>document.getElementById(id);
+const ST={pending:["أوردر جديد","new"],accepted_by_courier:["دليفري وافق · بيتحضر","prep"],preparing:["جاهز للاستلام","ok"],out_for_delivery:["في الطريق","go"],delivered:["تم التسليم","ok"]};
+let O={},marks={},first=true,map,lastCount=0;
+$("out").onclick=logout;
+// ----- فتح/قفل استقبال الطلبات (بيظهر عند العملاء لحظياً) -----
+let storeOpen=true;
+function drawStore(){
+  $("store").classList.toggle("off",!storeOpen);
+  $("stTxt").innerHTML=storeOpen?"مفتوح الآن لاستقبال الطلبات<small>العملاء بيقدروا يبعتوا أوردرات (مع احترام مواعيد العمل)</small>":"مغلق حالياً<small>استقبال الطلبات متوقف عند كل العملاء</small>";
+  $("stBtn").textContent=storeOpen?"⛔ قفل الاستقبال":"✅ فتح الاستقبال";$("stBtn").disabled=false}
+$("stBtn").onclick=async()=>{const b=$("stBtn");
+  if(storeOpen&&!confirm("تقفل استقبال الأوردرات عند كل العملاء؟"))return;
+  b.disabled=true;
+  try{await F.setDoc(F.doc(db,"settings","store"),{open:!storeOpen,updatedAt:Date.now()},{merge:true})}
+  catch(e){console.warn(e);alert("مقدرتش أغيّر حالة المحل. اتأكد من صلاحيات Firestore لمجموعة settings.");b.disabled=false}};
+
+authUI({role:"admin",onReady:u=>{
+  enablePush(u.uid,"admin");
+  F.onSnapshot(F.doc(db,"settings","store"),s=>{storeOpen=!(s.exists()&&s.data().open===false);drawStore()},e=>console.warn(e));
+  map=L.map("map").setView([30.1,31.7],12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+  F.onSnapshot(F.collection(db,"orders"),s=>{
+    if(!first&&s.docChanges().some(c=>c.type==="added"))beep();
+    first=false;
+    render(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)));
+  },e=>{console.warn(e);$("list").innerHTML='<div class="empty">مش قادر أقرا الأوردرات. اتأكد من صلاحيات Firestore.</div>'});
+}});
+
+function render(o){
+  O=Object.fromEntries(o.map(x=>[x.id,x]));
+  const t0=new Date().setHours(0,0,0,0)/1000,td=o.filter(x=>(x.createdAt?.seconds||0)>=t0);
+  $("n").textContent=td.length.toLocaleString("ar-EG");
+  $("sum").textContent=td.reduce((s,x)=>s+(x.total||0),0).toLocaleString("ar-EG")+" ج";
+  $("pend").textContent=o.filter(x=>["pending","accepted_by_courier","preparing"].includes(x.status)).length.toLocaleString("ar-EG");
+
+  $("list").innerHTML=o.slice(0,40).map(x=>{
+    const[lbl,cls]=ST[x.status]||[x.status,""];
+    const time=x.createdAt?.seconds?new Date(x.createdAt.seconds*1000).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"";
+    const act=x.status==="pending"
+      ?`<button class="btn" data-a="call" data-id="${x.id}">🔔 ${x.callCouriers?"إعادة تنبيه الدليفري":"إرسال تنبيه للدليفري (مين جاهز؟)"}</button>`
+      :x.status==="accepted_by_courier"?`<button class="btn green" data-a="ready" data-id="${x.id}">✅ الأوردر خلص تجهيز</button>`:"";
+    return`<div class="c ${x.status==="pending"&&!x.callCouriers?"hl":""}">
+      <div class="hd"><span class="tag ${cls}">${x.status==="pending"&&x.callCouriers?"بانتظار دليفري":esc(lbl)}</span><span class="meta">${esc(time)}</span></div>
+      <div><b>${esc(x.name)}</b> · <a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></div>
+      <div class="row">📍 ${esc(x.addr)}</div>
+      <div class="items">${(x.items||[]).map(i=>esc(i.name)+" × "+esc(i.q)).join("<br>")}</div>
+      ${x.notes?`<div class="row">📝 ${esc(x.notes)}</div>`:""}
+      <div class="meta"><span class="pr">💰 ${esc(x.total)} جنيه${x.code?" ("+esc(x.code)+")":""}</span>${x.courierName?`<span>🛵 ${esc(x.courierName)}</span>`:""}</div>
+      ${act}</div>`}).join("")||'<div class="empty">مفيش أوردرات لسه ☕</div>';
+
+  // خريطة الدليفري
+  o.forEach(x=>{
+    if(x.status==="out_for_delivery"&&x.loc){const ll=[x.loc.lat,x.loc.lng];
+      marks[x.id]?marks[x.id].setLatLng(ll):marks[x.id]=L.marker(ll).addTo(map).bindPopup("🛵 "+esc(x.courierName||"")+" → "+esc(x.name))}
+    else if(marks[x.id]){map.removeLayer(marks[x.id]);delete marks[x.id]}});
+  const m=Object.values(marks);
+  if(m.length&&m.length!==lastCount)map.fitBounds(L.featureGroup(m).getBounds().pad(.3),{maxZoom:16});
+  lastCount=m.length;
+}
+
+$("list").onclick=async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const o=O[b.dataset.id];if(!o)return;
+  const r=F.doc(db,"orders",o.id);b.disabled=true;
+  try{
+    if(b.dataset.a==="call"){
+      if(!o.callCouriers)await F.updateDoc(r,{callCouriers:true,dispatchedAt:F.serverTimestamp()});
+      o.callCouriers=true;push("dispatch",o.id);b.disabled=false}
+    if(b.dataset.a==="ready"){
+      await F.updateDoc(r,{status:"preparing",preparedAt:F.serverTimestamp()});push("prepared",o.id)}
+  }catch(err){console.warn(err);alert("حصلت مشكلة، حاول تاني");b.disabled=false}
+};
+</script>
+</body>
+</html>

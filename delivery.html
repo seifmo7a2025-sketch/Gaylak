@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e1d14">
+<link rel="manifest" href="manifest-courier.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<title>جايلك | الدليفري</title>
+<style>
+body{margin:0;background:#faf4ea}
+#auth{position:fixed;inset:0;z-index:999;background:#2e1d14;display:flex;align-items:center;justify-content:center;color:#faf4ea;font:900 1.7rem Cairo,system-ui,sans-serif}
+.pill{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 12px;font-size:.78rem;font-weight:700;margin-top:6px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#58d68d;animation:pu 2s infinite}
+@keyframes pu{70%{box-shadow:0 0 0 8px rgba(88,214,141,0)}0%{box-shadow:0 0 0 0 rgba(88,214,141,.7)}}
+/* كارت الكاش */
+.cash{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,var(--roast),var(--espresso));color:var(--cream);border-radius:24px;padding:16px 18px;margin-bottom:14px;box-shadow:0 12px 28px rgba(46,29,20,.28);position:relative;overflow:hidden}
+.cash::after{content:"";position:absolute;left:-30px;bottom:-40px;width:110px;height:110px;border-radius:50%;border:16px solid rgba(184,116,47,.3)}
+.cash span{display:block;font-size:.82rem;font-weight:600;color:var(--latte)}
+.cash b{display:block;font-size:1.9rem;font-weight:900;line-height:1.25;color:#fff}.cash b small{font-size:.9rem;font-weight:600;color:var(--latte)}
+.cash .cn{text-align:center;background:rgba(255,255,255,.1);border-radius:16px;padding:8px 14px;position:relative;z-index:1}
+.cash .cn b{font-size:1.5rem}
+/* شاشة الانتظار */
+.wait{text-align:center;padding:34px 20px}
+.cup{position:relative;width:96px;height:96px;margin:0 auto 12px;border-radius:30px;background:var(--latte);display:grid;place-items:center;font-size:3rem}
+.cup s{position:absolute;top:-14px;width:6px;height:18px;border-radius:6px;background:var(--caramel);opacity:0;animation:st 2.4s ease-in infinite;text-decoration:none}
+.cup s:nth-child(1){left:32px}.cup s:nth-child(2){left:48px;animation-delay:.8s}.cup s:nth-child(3){left:64px;animation-delay:1.6s}
+@keyframes st{0%{transform:translateY(8px);opacity:0}40%{opacity:.6}100%{transform:translateY(-14px);opacity:0}}
+.wait h2{font-size:1.25rem;font-weight:900}.wait p{color:var(--muted);margin-top:4px}
+.wait .live{display:inline-flex;align-items:center;gap:6px;background:#d9f2e4;color:var(--ok);border-radius:999px;padding:2px 14px;font-size:.8rem;font-weight:700;margin-top:12px}
+.wait .live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pu 2s infinite}
+.wait.prep .cup{background:#fff4d6;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.wait.rdy{border-color:var(--ok);background:#f1faf5}.wait.rdy .cup{background:#d9f2e4}.wait.rdy h2{color:var(--ok)}
+/* خطوات الأوردر */
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps div{flex:1;text-align:center;font-size:.72rem;font-weight:700;color:var(--muted)}
+.steps div span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--latte);margin:0 auto 4px;font-size:1.1rem}
+.steps .dn span{background:var(--ok);color:#fff}.steps .cu span{background:var(--caramel);box-shadow:0 0 0 4px rgba(184,116,47,.25)}.steps .cu{color:var(--ink)}
+/* كروت الأوردر */
+.kv{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.kv:last-of-type{border-bottom:0}
+.kv .ic{width:38px;height:38px;flex-shrink:0;border-radius:12px;background:var(--cream);display:grid;place-items:center;font-size:1.15rem}
+.kv small{display:block;color:var(--muted);font-size:.76rem;line-height:1.3}
+.kv b{font-size:1rem;line-height:1.4}
+.money{display:flex;justify-content:space-between;align-items:center;background:#fff4d6;border:1px solid #efd78e;border-radius:16px;padding:10px 14px;margin:10px 0 4px;font-weight:700;color:#6b4e08}
+.money b{font-size:1.4rem;font-weight:900}
+.items{margin:8px 0;padding:8px 12px;background:var(--cream);border-radius:14px;line-height:1.9}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn.alt{background:var(--card);color:var(--roast);border:1.5px solid var(--caramel);box-shadow:none}
+.btn.call{background:var(--roast);box-shadow:none}
+.gps{display:flex;align-items:center;gap:8px;background:#d9f2e4;color:var(--ok);border-radius:16px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+.gps i{width:10px;height:10px;border-radius:50%;background:var(--ok);animation:pu 1.6s infinite}
+.pr{font-weight:900;color:var(--caramel)}
+.h2s{font-weight:900;font-size:1.05rem;margin:4px 4px 8px}
+@keyframes bobb{50%{transform:scale(1.08)}}.pulse{animation:bobb 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="auth">☕ جايلك</div>
+<script>
+(function(){var s=0;function f(m){if(s)return;var a=document.getElementById("auth");if(!a||a.querySelector("form"))return;s=1;a.innerHTML='<div style="text-align:center;padding:20px;max-width:340px;font:700 1rem Cairo,system-ui,sans-serif;line-height:1.8"><div style="font-size:2rem">☕ جايلك</div><p style="color:#e8d5bb;margin:10px 0">'+m+'</p><button onclick="location.reload()" style="background:#b8742f;color:#fff;border:0;border-radius:14px;padding:12px 24px;font:inherit">إعادة المحاولة</button></div>'}
+addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT"||/firebase|import|module/i.test(e.message||""))f("تعذّر تحميل التطبيق. اتأكد من النت وجرّب تاني.")},true);
+setTimeout(function(){f("التحميل أخد وقت أطول من المعتاد. اتأكد من النت وجرّب تاني.")},10000)})();
+</script>
+
+<div class="top">
+  <h1 id="hi">أهلاً بيك 👋<small>🛵 تطبيق الدليفري | جايلك</small><span class="pill"><i></i>متصل</span></h1>
+  <button class="out" id="out">خروج</button>
+</div>
+<div class="wrap"><div id="cash"></div><div id="v"></div></div>
+
+<script type="module">
+import{db,F,authUI,enablePush,beep,push,esc,logout,CSS}from"./firebase-config.js";
+document.head.insertAdjacentHTML("beforeend",`<style>${CSS}</style>`);
+const $=id=>document.getElementById(id);
+const fmt=n=>(+n||0).toLocaleString("ar-EG");
+let uid,nm="",ph="",watch=null,prev=null,open=[],all=[],mine=null,f1=true;
+$("out").onclick=()=>{if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}logout()};
+
+authUI({role:"courier",onReady:(u,p)=>{
+  uid=u.uid;nm=p.name||"";ph=p.phone||"";
+  $("hi").firstChild.textContent="أهلاً يا "+(nm.split(" ")[0]||"كابتن")+" 👋";
+  enablePush(uid,"courier");
+  F.onSnapshot(F.query(F.collection(db,"orders"),F.where("status","==","pending"),F.where("callCouriers","==",true)),s=>{
+    if(!f1&&s.docChanges().some(c=>c.type==="added"))beep();
+    f1=false;open=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+  F.onSnapshot(F.query(F.collection(db,"orders"),F.where("courierId","==",uid)),s=>{
+    all=s.docs.map(d=>({id:d.id,...d.data()}));
+    mine=all.find(x=>x.status!=="delivered")||null;render()});
+}});
+
+const lst=o=>(o.items||[]).map(i=>esc(i.name)+" × "+esc(i.q)).join("<br>");
+const kv=(ic,l,v)=>`<div class="kv"><div class="ic">${ic}</div><div><small>${l}</small><b>${v}</b></div></div>`;
+// رابط الخريطة: لو العميل شارك موقعه نفتح إحداثياته، غير كده بنبحث بالعنوان
+const mapUrl=o=>o.geo?`https://www.google.com/maps/dir/?api=1&destination=${o.geo.lat},${o.geo.lng}`
+  :"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("كمبوند سراي القاهرة الجديدة "+(o.zone||"")+" "+(o.unit||""));
+
+function cashHtml(){
+  const t0=new Date().setHours(0,0,0,0)/1000;
+  const d=all.filter(x=>x.status==="delivered"&&(x.deliveredAt?.seconds||x.createdAt?.seconds||0)>=t0);
+  return`<div class="cash"><div><span>💰 كاش اليوم معاك</span><b>${fmt(d.reduce((s,x)=>s+(+x.total||0),0))} <small>جنيه</small></b></div><div class="cn"><b>${fmt(d.length)}</b><span>أوردر اتسلّم</span></div></div>`}
+
+function steps(i){return`<div class="steps">${["قبلت الأوردر|✋","التحضير|⏳","الاستلام|🛍️","التوصيل|🛵"].map((s,k)=>{const[t,ic]=s.split("|");return`<div class="${k<i?"dn":k===i?"cu":""}"><span>${k<i?"✓":ic}</span>${t}</div>`}).join("")}</div>`}
+
+function custCard(m){
+  const addr=(m.zone||m.unit)?kv("📍","المرحلة",esc(m.zone||"—"))+kv("🏠","الفيلا / العمارة والدور",esc(m.unit||"—")):kv("📍","العنوان",esc(m.addr));
+  return`<div class="c">
+    ${kv("👤","العميل",esc(m.name))}${addr}
+    ${kv("🧾","الطلب",lst(m))}
+    ${m.notes?kv("📝","ملاحظات العميل",esc(m.notes)):""}
+    <div class="money"><span>💵 المطلوب تحصيله</span><b>${fmt(m.total)} ج</b></div>
+    <div class="two"><a class="btn call" style="text-align:center;text-decoration:none" href="tel:${esc(m.phone)}">📞 اتصل بالعميل</a>
+    <a class="btn alt" style="text-align:center;text-decoration:none" href="${esc(mapUrl(m))}" target="_blank" rel="noopener">🗺️ افتح الموقع</a></div></div>`}
+
+function render(){
+  $("cash").innerHTML=cashHtml();
+  if(!mine){
+    prev=null;
+    $("v").innerHTML=open.length
+      ?`<div class="h2s">🔔 طلبات متاحة (${fmt(open.length)})</div>`+open.map(o=>`<div class="c hl">
+          <div class="hd"><span class="tag new">🔔 طلب جديد</span><span class="pr">${fmt(o.total)} جنيه</span></div>
+          ${kv("📍","المنطقة",esc(o.zone||o.addr))}${kv("🧾","الأصناف",lst(o))}
+          <button class="btn" data-a="acc" data-id="${o.id}">أنا جاهز / قبول الأوردر</button></div>`).join("")
+      :`<div class="c wait"><div class="cup"><s></s><s></s><s></s>☕</div><h2>مستني أوردر جديد</h2><p>هيجيلك تنبيه بصوت أول ما المحل يطلب دليفري.</p><span class="live"><i></i>بنراقب الطلبات لحظياً</span></div>`;
+    return}
+  const m=mine;
+  $("v").innerHTML={
+    accepted_by_courier:steps(1)+`<div class="c wait prep"><div class="cup">⏳</div><h2>استنى شوية، الأوردر بيتحضر دلوقتي...</h2><p>هيظهر لك عنوان العميل وتجيلك نغمة أول ما يخلص.</p></div>
+      <div class="c">${kv("🧾","الطلب",lst(m))}<div class="money"><span>💵 المطلوب تحصيله</span><b>${fmt(m.total)} ج</b></div></div>`,
+    preparing:steps(2)+`<div class="c wait rdy"><div class="cup pulse">✅</div><h2>الأوردر جاهز! تعالى استلمه</h2><p>اتأكد من الأصناف وبعدها ابدأ التوصيل.</p></div>${custCard(m)}<button class="btn" data-a="start">بدء التوصيل 🛵 (تشغيل GPS)</button>`,
+    out_for_delivery:steps(3)+`<div class="gps"><i></i>موقعك بيتبعت للعميل لحظياً</div>${custCard(m)}<button class="btn green" data-a="done">تم التوصيل ✔</button>`
+  }[m.status]||"";
+  if(m.status==="preparing"&&prev!=="preparing")beep();
+  if(m.status==="out_for_delivery")track(m.id);
+  prev=m.status;
+}
+
+function track(id){
+  if(watch!==null||!navigator.geolocation)return;
+  watch=navigator.geolocation.watchPosition(
+    p=>F.updateDoc(F.doc(db,"orders",id),{loc:{lat:p.coords.latitude,lng:p.coords.longitude}}).catch(()=>{}),
+    ()=>alert("فعّل الـ GPS وصلاحية الموقع للمتصفح"),
+    {enableHighAccuracy:true,maximumAge:5000});
+}
+
+$("v").onclick=async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="acc"){b.disabled=true;
+    F.runTransaction(db,async t=>{const r=F.doc(db,"orders",b.dataset.id),s=await t.get(r);
+      if(!s.exists()||s.data().status!=="pending"||s.data().callCouriers!==true)throw new Error("taken");
+      t.update(r,{status:"accepted_by_courier",callCouriers:false,courierId:uid,courierName:nm,courierPhone:ph,acceptedAt:F.serverTimestamp()})})
+    .then(()=>push("courier_accepted",b.dataset.id),()=>{alert("الأوردر اتاخد من دليفري تاني");b.disabled=false})}
+  if(a==="start"){b.disabled=true;
+    try{track(mine.id);await F.updateDoc(F.doc(db,"orders",mine.id),{status:"out_for_delivery",pickedAt:F.serverTimestamp()});
+      push("out_for_delivery",mine.id)}
+    catch(err){console.warn(err);alert("حصلت مشكلة، حاول تاني");b.disabled=false}}
+  if(a==="done"){if(!confirm("تأكيد إن الأوردر اتسلّم والكاش اتحصّل؟"))return;b.disabled=true;
+    if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
+    const o=mine;
+    try{await F.updateDoc(F.doc(db,"orders",o.id),{status:"delivered",deliveredAt:F.serverTimestamp()});
+      push("delivered",o.id)}
+    catch(err){console.warn(err);alert("حصلت مشكلة، حاول تاني");b.disabled=false}}
+};
+</script>
+</body>
+</html>
